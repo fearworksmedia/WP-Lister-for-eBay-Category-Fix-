@@ -40,20 +40,15 @@ This patch replaces the category download process with Taxonomy API calls while 
 
 ## Issues Observed In Official Releases
 
-### Original Category Fix Release
-
 * No feedback in the "Updating site specific details from eBay..." task window.
-* Categories load silently in the background.
+* Server error 500 and timeouts may be observed.
+* Categories load silently in the background without feedback.
 * Category ordering is no longer alphabetical.
 * Category loading relies on multiple API calls and task execution.
-* Some users report incomplete category imports.
-
-### Later Official Category Update
-
 * Uses the Taxonomy API but performs multiple subtree requests.
 * Depends on task processing completing successfully.
 * More API requests are required to build the full category tree.
-* Some users continue to report missing or incomplete category structures.
+* Some users report missing or incomplete category structures.
 
 ---
 
