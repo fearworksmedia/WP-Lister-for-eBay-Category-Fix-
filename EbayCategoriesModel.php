@@ -1135,17 +1135,13 @@ function loadEbayCategoriesBranch( $cat_id, $session, $site_id )
 	
      private function getCategoryTreeIdForSite( $site_id ) {
 
-        $map = array(
-            0  => '0',   // US
-            3  => '3',   // UK
-            15 => '15',  // Australia
-            77 => '77',  // Germany
-            71 => '71',  // France
-            101 => '101', // Italy
-            186 => '186', // Spain
-        );
+        $wpl_site = WPLE_eBaySite::getSite( $site_id );
 
-        return isset($map[$site_id]) ? $map[$site_id] : (string)$site_id;
+	    if ( $wpl_site && isset( $wpl_site->default_category_tree_id ) ) {
+	        return (string) $wpl_site->default_category_tree_id;
+	    }
+
+	    return (string) $site_id;
     }
 
     private function fetchTaxonomyCategories( $account_id, $site_id ) {
@@ -1277,6 +1273,28 @@ function loadEbayCategoriesBranch( $cat_id, $session, $site_id )
             $tree,
             3600
         );
+
+		// For the US marketplace, also fetch and cache the eBay Motors category tree.
+        if ( (int) $site_id === 0 ) {
+
+            $motors_tree = $this->fetchTaxonomyCategories( $account_id, 100 );
+
+            if ( $motors_tree ) {
+
+                set_transient(
+                    'wpl_taxonomy_tree_100',
+                    $motors_tree,
+                    3600
+                );
+
+                WPLE()->logger->info( 'Cached eBay Motors taxonomy tree.' );
+
+            } else {
+
+                WPLE()->logger->error( 'Failed to fetch eBay Motors taxonomy tree.' );
+
+            }
+        }
 
         if ( ! $tree ) {
             WPLE()->logger->error('No taxonomy tree returned');
